@@ -1,98 +1,186 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+import { router } from 'expo-router';
+import { colores } from '../constants/theme';
+
+export default function Inicio() {
+  const opciones = [
+    {
+      titulo: 'Crear canción',
+      descripcion: 'Registrar una nueva canción',
+      icono: '＋',
+      ruta: '/songs/create',
+    },
+    {
+      titulo: 'Ver canciones',
+      descripcion: 'Consultar tu biblioteca musical',
+      icono: '♫',
+      ruta: '/songs/list',
+    },
+    {
+      titulo: 'Editar canción',
+      descripcion: 'Modificar canciones registradas',
+      icono: '✎',
+      ruta: '/songs/edit',
+    },
+    {
+      titulo: 'Eliminar canción',
+      descripcion: 'Eliminar canciones de tu biblioteca',
+      icono: '⌫',
+      ruta: '/songs/delete',
+    },
+  ];
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <ScrollView style={estilos.contenedor}>
+      <View style={estilos.encabezado}>
+        <Text style={estilos.iconoMusica}>♫</Text>
+
+        <Text style={estilos.titulo}>
+          MI BIBLIOTECA
+        </Text>
+
+        <Text style={estilos.subtitulo}>
+          Tu música, organizada en un solo lugar.
+        </Text>
+      </View>
+
+      <Text style={estilos.tituloSeccion}>
+        Administrar canciones
+      </Text>
+
+      {opciones.map((opcion) => (
+        <Pressable
+          key={opcion.ruta}
+          style={({ pressed }) => [
+            estilos.tarjeta,
+            pressed && { opacity: 0.7 },
+          ]}
+          onPress={() => router.push(opcion.ruta as any)}
+        >
+          <View style={estilos.iconoContenedor}>
+            <Text style={estilos.icono}>
+              {opcion.icono}
+            </Text>
+          </View>
+
+          <View style={estilos.informacion}>
+            <Text style={estilos.nombre}>
+              {opcion.titulo}
+            </Text>
+
+            <Text style={estilos.descripcion}>
+              {opcion.descripcion}
+            </Text>
+          </View>
+
+          <Text style={estilos.flecha}>›</Text>
+        </Pressable>
+      ))}
+
+      <Text style={estilos.pie}>
+        Organiza tu música favorita
+      </Text>
+    </ScrollView>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
+const estilos = StyleSheet.create({
+  contenedor: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: colores.fondo,
+    padding: 20,
+  },
+
+  encabezado: {
+    alignItems: 'center',
+    marginTop: 35,
+    marginBottom: 45,
+  },
+
+  iconoMusica: {
+    color: colores.principal,
+    fontSize: 65,
+    marginBottom: 10,
+  },
+
+  titulo: {
+    color: colores.texto,
+    fontSize: 27,
+    fontWeight: 'bold',
+  },
+
+  subtitulo: {
+    color: colores.textoSecundario,
+    marginTop: 10,
+    fontSize: 14,
+  },
+
+  tituloSeccion: {
+    color: colores.texto,
+    fontSize: 19,
+    fontWeight: 'bold',
+    marginBottom: 18,
+  },
+
+  tarjeta: {
+    backgroundColor: colores.tarjeta,
+    padding: 17,
+    borderRadius: 14,
+    marginBottom: 14,
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    borderWidth: 1,
+    borderColor: colores.borde,
   },
-  heroSection: {
+
+  iconoContenedor: {
+    backgroundColor: '#26382C',
+    width: 48,
+    height: 48,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  icono: {
+    color: colores.principal,
+    fontSize: 27,
+  },
+
+  informacion: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    marginLeft: 14,
   },
-  title: {
+
+  nombre: {
+    color: colores.texto,
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
+  descripcion: {
+    color: colores.textoSecundario,
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  flecha: {
+    color: colores.principal,
+    fontSize: 27,
+  },
+
+  pie: {
     textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    color: colores.textoSecundario,
+    marginTop: 25,
+    marginBottom: 30,
   },
 });

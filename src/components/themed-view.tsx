@@ -1,16 +1,26 @@
-import { View, type ViewProps } from 'react-native';
+import { View, type ViewProps, StyleSheet } from 'react-native';
 
-import { ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-
-export type ThemedViewProps = ViewProps & {
-  lightColor?: string;
-  darkColor?: string;
-  type?: ThemeColor;
-};
-
-export function ThemedView({ style, lightColor, darkColor, type, ...otherProps }: ThemedViewProps) {
-  const theme = useTheme();
-
-  return <View style={[{ backgroundColor: theme[type ?? 'background'] }, style]} {...otherProps} />;
+interface Props extends ViewProps {
+  tipo?: 'normal' | 'tarjeta';
 }
+
+export function ThemedView({
+  style,
+  tipo = 'normal',
+  ...props
+}: Props) {
+  return (
+    <View style={[estilos[tipo], style]} {...props} />
+  );
+}
+
+const estilos = StyleSheet.create({
+  normal: {
+    backgroundColor: '#101418',
+  },
+  tarjeta: {
+    backgroundColor: '#1B2229',
+    borderRadius: 12,
+    padding: 15,
+  },
+});
